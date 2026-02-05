@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sakura Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="dashboard.js"></script>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="#" class="brand">🌸 Sakura Portal</a>
+        <div class="nav-right">
+            <span>Welcome, Student</span>
+            <a id="btn-logout" class="logout-btn" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        
+        <!-- Search Section -->
+        <div class="search-container">
+            <input type="text" id="search-input" class="search-box" placeholder="Browse courses (e.g., Kanji, Speaking)..." onkeyup="filterCourses()">
+        </div>
+
+        <!-- Course Grid -->
+        <div class="course-grid" id="course-list">
+
+            <!-- Card 1: Hiragana -->
+            <div class="course-card" id="card-hiragana">
+                <img src="https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=600&q=80" alt="Hiragana" class="card-image">
+                <div class="card-body">
+                    <h3 class="card-title">Hiragana Lesson</h3>
+                    <p class="card-desc">Master the 46 basic characters. The first step to reading Japanese.</p>
+                    <button id="btn-enroll-hiragana" class="btn-enroll" onclick="enroll('Hiragana')">Enroll Now</button>
+                </div>
+            </div>
+
+            <!-- Card 2: Katakana -->
+            <div class="course-card" id="card-katakana">
+                <img src="https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=600&q=80" alt="Katakana" class="card-image">
+                <div class="card-body">
+                    <h3 class="card-title">Katakana Lesson</h3>
+                    <p class="card-desc">Learn the script used for foreign words, onomatopoeia, and emphasis.</p>
+                    <button id="btn-enroll-katakana" class="btn-enroll" onclick="enroll('Katakana')">Enroll Now</button>
+                </div>
+            </div>
+
+            <!-- Card 3: Kanji -->
+            <div class="course-card" id="card-kanji">
+                <img src="https://images.unsplash.com/photo-1505940545481-2cac7ae15782?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Kanji" class="card-image">
+                <div class="card-body">
+                    <h3 class="card-title">Kanji Lesson</h3>
+                    <p class="card-desc">Dive into Chinese characters essential for reading signs, books, and menus.</p>
+                    <button id="btn-enroll-kanji" class="btn-enroll" onclick="enroll('Kanji')">Enroll Now</button>
+                </div>
+            </div>
+
+            <!-- Card 4: Vocabulary -->
+            <div class="course-card" id="card-vocabulary">
+                <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=600&q=80" alt="Vocabulary" class="card-image">
+                <div class="card-body">
+                    <h3 class="card-title">Vocabulary Lesson</h3>
+                    <p class="card-desc">Expand your word bank with essential daily life Japanese vocabulary.</p>
+                    <button id="btn-enroll-vocabulary" class="btn-enroll" onclick="enroll('Vocabulary')">Enroll Now</button>
+                </div>
+            </div>
+
+            <!-- Card 5: Speaking -->
+            <div class="course-card" id="card-speaking">
+                <img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80" alt="Speaking" class="card-image">
+                <div class="card-body">
+                    <h3 class="card-title">Speaking Lesson</h3>
+                    <p class="card-desc">Practice pronunciation and shadow speaking to sound like a native.</p>
+                    <button id="btn-enroll-speaking" class="btn-enroll" onclick="enroll('Speaking')">Enroll Now</button>
+                </div>
+            </div>
+
+            <!-- Card 6: Reading -->
+            <div class="course-card" id="card-reading">
+                <img src="https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?auto=format&fit=crop&w=600&q=80" alt="Reading" class="card-image">
+                <div class="card-body">
+                    <h3 class="card-title">Reading Lesson</h3>
+                    <p class="card-desc">Improve comprehension with graded readers and short stories.</p>
+                    <button id="btn-enroll-reading" class="btn-enroll" onclick="enroll('Reading')">Enroll Now</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
