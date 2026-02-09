@@ -1,121 +1,155 @@
+ // --- 1. CONFIGURATION ---
+        const DB_FILE_NAME = 'credentials.json';
 
-// --- 1. CONFIGURATION ---
-// Simulating a file path by using LocalStorage Key
-const DB_FILE_NAME = 'credentials.json';
+        // --- 2. NAVIGATION LOGIC ---
+        function toggleForms() {
+            const loginSec = document.getElementById('login-section');
+            const regSec = document.getElementById('register-section');
+            const headerTitle = document.querySelector('.header h1');
+            
+            if (loginSec.classList.contains('hidden')) {
+                loginSec.classList.remove('hidden');
+                regSec.classList.add('hidden');
+                headerTitle.innerText = "🌸 Sakura";
+                clearErrors();
+            } else {
+                loginSec.classList.add('hidden');
+                regSec.classList.remove('hidden');
+                headerTitle.innerText = "🌸 Join Sakura";
+                clearErrors();
+            }
+        }
 
-// --- 2. NAVIGATION LOGIC ---
-function toggleForms() {
-    const loginSec = document.getElementById('login-section');
-    const regSec = document.getElementById('register-section');
-    const headerTitle = document.querySelector('.header h1');
+        function clearErrors() {
+            document.getElementById('login-error').innerText = "";
+            document.getElementById('reg-error').innerText = "";
+        }
 
-    // Simple display toggle
-    if (loginSec.classList.contains('hidden')) {
-        // Show Login
-        loginSec.classList.remove('hidden');
-        regSec.classList.add('hidden');
-        headerTitle.innerText = "🌸 Sakura";
-        clearErrors();
-    } else {
-        // Show Register
-        loginSec.classList.add('hidden');
-        regSec.classList.remove('hidden');
-        headerTitle.innerText = "🌸 Join Sakura";
-        clearErrors();
-    }
-}
+        // --- 3. STORAGE LOGIC ---
+        function getCredentialsFile() {
+            const data = localStorage.getItem(DB_FILE_NAME);
+            if (!data) return [];
+            return JSON.parse(data);
+        }
 
-function clearErrors() {
-    document.getElementById('login-error').innerText = "";
-    document.getElementById('reg-error').innerText = "";
-}
+        function saveToCredentialsFile(usersArray) {
+            localStorage.setItem(DB_FILE_NAME, JSON.stringify(usersArray));
+        }
 
-// --- 3. STORAGE LOGIC (MOCKING JSON FILE) ---
-function getCredentialsFile() {
-    const data = localStorage.getItem(DB_FILE_NAME);
-    if (!data) {
-        return []; // Return empty array if file doesn't exist
-    }
-    return JSON.parse(data);
-}
+        // --- 4. REGISTRATION VALIDATION & HANDLER ---
+        function handleRegister(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('reg-error');
+            errBox.innerText = ""; // Clear previous errors
 
-function saveToCredentialsFile(usersArray) {
-    localStorage.setItem(DB_FILE_NAME, JSON.stringify(usersArray));
-}
+            // Get Values
+            const name = document.getElementById('reg-name').value;
+            const dob = document.getElementById('reg-dob').value;
+            const phone = document.getElementById('reg-phone').value;
+            
+            // Gender Handling
+            const genderM = document.getElementById('reg-gender-m');
+            const genderF = document.getElementById('reg-gender-f');
+            let gender = "";
+            if (genderM.checked) gender = "Male";
+            if (genderF.checked) gender = "Female";
 
-// --- 4. REGISTRATION HANDLER ---
-function handleRegister(e) {
-    e.preventDefault();
-    const errBox = document.getElementById('reg-error');
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
 
-    // Get Values
-    const name = document.getElementById('reg-name').value;
-    const dob = document.getElementById('reg-dob').value;
-    const phone = document.getElementById('reg-phone').value;
-    const gender = document.querySelector('input[name="gender"]:checked').value;
-    const email = document.getElementById('reg-email').value;
-    const password = document.getElementById('reg-password').value;
-    const confirm = document.getElementById('reg-confirm').value;
+            // --- REGEX & VALIDATION RULES ---
 
-    // Basic Validation
-    if (password !== confirm) {
-        errBox.innerText = "Passwords do not match.";
-        return;
-    }
+            // 1. Full Name > 4 characters
+            if (name.length <= 4) {
+                errBox.innerText = "Error: Name must be longer than 4 characters.";
+                return;
+            }
 
-    // Load "File"
-    const users = getCredentialsFile();
+            // 2. DOB needs mm/dd/yyyy format
+            // Regex: 2 digits (01-12) / 2 digits (01-31) / 4 digits
+            const dobRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|1\d|2\d|3[01])\/\d{4}$/;
+            if (!dobRegex.test(dob)) {
+                errBox.innerText = "Error: DOB must be in mm/dd/yyyy format.";
+                return;
+            }
 
-    // Check if email exists
-    const exists = users.find(u => u.email === email);
-    if (exists) {
-        errBox.innerText = "Email is already registered.";
-        return;
-    }
+            // 3. Phone number contain only 10 numbers
+            const phoneRegex = /^\d{10}$/;
+            if (!phoneRegex.test(phone)) {
+                errBox.innerText = "Error: Phone number must be exactly 10 digits.";
+                return;
+            }
 
-    // Create User Object
-    const newUser = {
-        name: name,
-        dob: dob,
-        phone: phone,
-        gender: gender,
-        email: email,
-        password: password // In a real app, never store plain text passwords!
-    };
+            // 4. Gender must be selected
+            if (!gender) {
+                errBox.innerText = "Error: Please select a gender.";
+                return;
+            }
 
-    // Save to "File"
-    users.push(newUser);
-    saveToCredentialsFile(users);
+            // 5. Email needs @ sign (Simple check as requested, or standard regex)
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                errBox.innerText = "Error: Invalid email address (must contain @).";
+                return;
+            }
 
-    // Success feedback and redirect to login
-    alert("Registration Successful! Please login.");
-    toggleForms(); // Go back to login screen
-}
+            // 6. Password need > 6 characters with capital, simple, and symbols
+            // Regex: At least one lower, one upper, one symbol, and total length > 6 (so 7+)
+            const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{7,}$/;
+            if (!passRegex.test(password)) {
+                errBox.innerText = "Error: Password must be > 6 chars, with Upper, Lower & Symbol.";
+                return;
+            }
 
-// --- 5. LOGIN HANDLER ---
-function handleLogin(e) {
-    e.preventDefault();
-    const errBox = document.getElementById('login-error');
+            // 7. Confirm Password
+            if (password !== confirm) {
+                errBox.innerText = "Error: Passwords do not match.";
+                return;
+            }
 
-    const email = document.getElementById('login-email').value;
-    const password = document.getElementById('login-password').value;
+            // --- SAVE USER ---
+            const users = getCredentialsFile();
 
-    // Load "File" to check credentials
-    const users = getCredentialsFile();
+            // Check if email exists
+            if (users.find(u => u.email === email)) {
+                errBox.innerText = "Error: Email is already registered.";
+                return;
+            }
 
-    // Check Credentials
-    const user = users.find(u => u.email === email && u.password === password);
+            const newUser = { name, dob, phone, gender, email, password };
+            users.push(newUser);
+            saveToCredentialsFile(users);
 
-    if (user) {
-        // SUCCESS
-        console.log("Login Successful for:", user.name);
+            alert("Registration Successful! Please login.");
+            toggleForms(); 
+        }
 
-        // Navigate to dashboard
-        // NOTE: In this preview environment, this file might not exist.
-        // But this matches the requirement: "navigates to dashboard.html"
-        window.location.href = "dashboard.html";
-    } else {
-        // FAILURE
-        errBox.innerText = "Invalid email or password.";
-    }
-}
+        // --- 5. LOGIN HANDLER ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('login-error');
+            errBox.innerText = "";
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            // Simple empty check
+            if (!email || !password) {
+                errBox.innerText = "Error: Please enter both email and password.";
+                return;
+            }
+
+            // Load "File"
+            const users = getCredentialsFile();
+
+            // Check Credentials
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                console.log("Login Successful");
+                window.location.href = "dashboard.html"; 
+            } else {
+                errBox.innerText = "Error: Invalid email or password. Please Register first.";
+            }
+        }
